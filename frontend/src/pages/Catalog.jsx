@@ -2,12 +2,18 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import PublicLayout from '../components/PublicLayout';
-import { Package, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { toast } from 'sonner';
+import { Package, Search, ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react';
+import ProductCard from '../components/ProductCard';
 
 export default function Catalog() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('nombre');
   const [page, setPage] = useState(1);
+  const { user } = useAuth();
+  const { addToCart } = useCart();
   const itemsPerPage = 6;
 
   const { data: productos = [], isLoading, isError } = useQuery({
@@ -65,19 +71,7 @@ export default function Catalog() {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginated.map((p) => (
-                <div key={p.idProducto} className="bg-white rounded-lg shadow p-6 border hover:shadow-lg transition">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Package className="w-5 h-5 text-blue-500" />
-                    <h2 className="font-bold text-lg">{p.nomProducto}</h2>
-                  </div>
-                  <p className="text-gray-600 text-sm mb-2 h-10 overflow-hidden">{p.descripcion || 'Sin descripción'}</p>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {p.categoria && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">{p.categoria}</span>}
-                    {p.unidad && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">{p.unidad}</span>}
-                  </div>
-                  <p className="text-2xl font-bold text-green-700">S/{p.precioUnitario?.toFixed(2)}</p>
-                  <p className="text-xs text-gray-400 mt-1">Stock: {p.stockActual ?? 0} unidades</p>
-                </div>
+                <ProductCard key={p.idProducto} p={p} />
               ))}
               {paginated.length === 0 && (
                 <p className="col-span-full text-center text-gray-400 py-8">No se encontraron productos</p>
